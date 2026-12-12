@@ -36,7 +36,10 @@ export function dollarsToCents(dollars: number | string): number {
 export function formatDate(d: Date | string | null | undefined) {
   if (!d) return "—";
   const date = typeof d === "string" ? new Date(d) : d;
+  // ISO dates parse at UTC midnight. Only timestamps should shift to local time.
+  const dateOnly = typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
   return date.toLocaleDateString("en-US", {
+    timeZone: dateOnly ? "UTC" : undefined,
     month: "short",
     day: "numeric",
     year: "numeric",

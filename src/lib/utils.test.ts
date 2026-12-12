@@ -1,11 +1,29 @@
 import { describe, it, expect } from "vitest";
 import {
+  formatDate,
   formatMoney,
   dollarsToCents,
   daysUntilDue,
   agingBucket,
   AGING_BUCKET_LABELS,
 } from "./utils";
+
+describe("formatDate", () => {
+  it("keeps calendar dates fixed but displays instants in local time", () => {
+    const previous = process.env.TZ;
+    try {
+      process.env.TZ = "America/Los_Angeles";
+      expect(formatDate("2026-05-29")).toBe("May 29, 2026");
+      expect(formatDate("2026-01-01")).toBe("Jan 1, 2026");
+      const instant = "2026-05-29T00:00:00Z";
+      expect(formatDate(instant)).toBe("May 28, 2026");
+      expect(formatDate(new Date(instant))).toBe("May 28, 2026");
+    } finally {
+      if (previous === undefined) delete process.env.TZ;
+      else process.env.TZ = previous;
+    }
+  });
+});
 
 describe("formatMoney", () => {
   it("formats whole dollars", () => {
